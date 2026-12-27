@@ -1,0 +1,27 @@
+# Local search output and one-off screenshot comparisons
+/runs/
+/wallpaper-scout-*/
+/results.json
+/index.html
+/thumbs/
+/sheet.png
+/check.png
+/first.png
+
+# Python and local tooling
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+.DS_Store
+.idea/
+.vscode/
+.env
+.env.*
+!.env.example

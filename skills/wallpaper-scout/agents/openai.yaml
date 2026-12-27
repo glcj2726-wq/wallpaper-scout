@@ -1,0 +1,4 @@
+interface:
+  display_name: "Wallpaper Scout"
+  short_description: "仅在明确请你找壁纸时，按截图反查工坊原作、按描述检索或寻找同图版本"
+  default_prompt: "用 $wallpaper-scout 帮我找几张雨夜城市壁纸，挑不同构图，附上原作链接。"
