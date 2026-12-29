@@ -13,13 +13,27 @@ python3 wallpaper-scout --version
 python3 wallpaper-scout doctor
 ```
 
-在 macOS 或 Linux 上用 `python3 install.py` 安装 Codex 技能和终端命令。安装器使用当前用户权限，不修改 shell 配置。
+在 macOS 或 Linux 上，从项目根目录运行 `python3 install.py`。安装器会复制 Skill，创建 CLI 链接，再用装好的命令运行离线检查。它不会联网，也不会修改 shell 配置。重复安装相同内容不会覆盖本地文件。遇到同名程序或已有修改时，先按下方步骤核对原安装位置。
 
 | 位置 | 内容 |
 | --- | --- |
 | `~/.codex/skills/wallpaper-scout/` | 完整技能副本。若设置了 `CODEX_HOME`，则位于 `$CODEX_HOME/skills/wallpaper-scout/` |
 | `~/.local/bin/wallpaper-scout` | 指向上述目录中 `scripts/wallpaper-scout.py` 的符号链接 |
 | 运行命令时的工作目录 | 未指定路径时，新画廊会放在独立的 `wallpaper-scout-*` 子目录里 |
+
+**确认安装成功**　在 Codex 中输入 `$wallpaper-scout`，检查是否能选到技能。终端里运行 `~/.local/bin/wallpaper-scout doctor` 可以单独验证 CLI。它只检查本地运行环境，无法判断 Codex 是否已经加载了技能。
+
+**找不到命令或提示同名冲突**　可以一直使用上面的完整路径。如果想在当前 zsh 或 bash 终端直接输入 `wallpaper-scout`，把安装目录放在搜索路径最前面。
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+command -v wallpaper-scout
+wallpaper-scout doctor
+```
+
+第二行应显示当前用户的 `.local/bin/wallpaper-scout`。上述设置仅对当前终端及其子进程生效。新开终端后仍需设置时，可以把第一行加入自己的 `~/.zshrc` 或 `~/.bashrc`。如果该目录里有其他同名工具，调整顺序也会影响它们。
+
+**Codex 里找不到技能**　确认安装时的 `CODEX_HOME` 与当前 Codex 一致，重启 Codex 再查一次。如果你的客户端只扫描 [Codex 文档](https://developers.openai.com/codex/skills/)列出的 `~/.agents/skills/`，可将该目录下的 `wallpaper-scout` 作为符号链接指向上表的完整技能目录。已有同名条目时先核对路径，避免重复安装。卸载时也要移除自己添加的链接。
 
 **升级或卸载**时，先运行下面两条只读命令。两条命令显示的路径应该相同。若不一致，请先确认原安装位置，避免误动其他同名程序。
 
@@ -78,17 +92,17 @@ python3 wallpaper-scout search "鸣潮" --alias "Wuthering Waves" --limit 8 --js
 
 ## 按截图找同款
 
-将示例文件名替换为本地图片路径。支持 PNG、JPEG、WebP 和 GIF，输入图片上限 32 MiB。输入 GIF 时只看首帧。需要 FFmpeg。
+将示例路径换成自己的截图。建议把原图放在仓库外，路径含空格时保留双引号。支持 PNG、JPEG、WebP 和 GIF，输入图片上限 32 MiB。输入 GIF 时只看首帧。需要 FFmpeg。
 
 ```sh
-python3 wallpaper-scout match "分享截图.jpg" \
+python3 wallpaper-scout match "$HOME/Pictures/分享截图.jpg" \
   --query "Hollow Knight" --query "空洞骑士" --sheet check.png --json
 ```
 
 第一步用检索词找公开作品，第二步将截图与候选封面在本机比对。CLI 需要一到三组检索词，或一组已知作品 ID。如果截图里已经能看见作品链接，就可以直接核对候选。
 
 ```sh
-python3 wallpaper-scout match "桌面.png" --crop 5,8,90,80 \
+python3 wallpaper-scout match "$HOME/Pictures/桌面.png" --crop 5,8,90,80 \
   --candidate 3564068639 --candidate 3462525082
 ```
 
@@ -174,7 +188,7 @@ python3 wallpaper-scout preview 3564068639 --frames --out runs/frames
 python3 wallpaper-scout preview runs/trigger/results.json --out runs/rebuilt
 ```
 
-`detail` 查询公开详情，`related` 查同一作者的其他作品。`preview --frames` 对可解码的 GIF 预览最多抽取 9 帧。最后一条依赖[首页示例](../README.md#先试一次)生成的文件，会联网按 ID 重新获取公开详情和预览，不恢复原有的排序说明。
+`detail` 查询公开详情，`related` 查同一作者的其他作品。`preview --frames` 对可解码的 GIF 预览最多抽取 9 帧。最后一条依赖[首页的命令行示例](../README.md#直接用命令行)生成的文件，会联网按 ID 重新获取公开详情和预览，不恢复原有的排序说明。
 
 ### 用脚本读取结果
 
@@ -194,7 +208,7 @@ python3 wallpaper-scout preview runs/trigger/results.json --out runs/rebuilt
 
 ## 常见问题
 
-**命令找不到，或者运行的是旧版。** 先比较 `python3 wallpaper-scout --version` 和 `~/.local/bin/wallpaper-scout --version`。前者来自当前源码，后者来自安装副本。若完整路径可用，检查 `~/.local/bin` 是否在 `PATH` 中。
+**命令找不到，或者运行的是旧版。** 先比较 `python3 wallpaper-scout --version` 和 `~/.local/bin/wallpaper-scout --version`。前者来自当前源码，后者来自安装副本。若完整路径可用，按[安装与卸载](#安装与卸载)检查 `PATH` 和同名命令。
 
 **结果太杂或太少。** 同名角色先加 `--game`，再补中外文别名。结果过少时去掉不确定的分辨率、类型和必需词。程序只保留标记为 `Everyone` 的 Wallpaper Engine 壁纸，类型限 Scene、Video 和 Web。标签由发布者提供，不能保证画面内容或设备兼容性。
 
@@ -208,6 +222,8 @@ CLI 按次读取 [Steam 公开工坊](https://steamcommunity.com/workshop/browse
 
 CLI 不向 Steam 发送输入截图或本地文件名。你填入的检索词会发给 Steam，请勿把通知、姓名或账号信息当作关键词。使用聊天助手时，附件由该助手处理。工坊连接中断时，技能可让助手用公开关键词在网页上查找候选链接。
 
-画廊和结果文件可能包含查询历史、复核备注和原作的本机属性。分享前请检查内容。清理时仅删除自己生成的输出目录和显式保存的对照图，保留输入截图。
+分享作品时优先复制工坊链接或 ID。分享画廊前，请检查 `index.html` 和 `results.json` 中的查询、复核备注和原作的本机属性。运行 `variants` 时加 `--no-local` 可跳过读取本机设置。分享终端截图或 `--json` 输出前，请隐去完整路径中的用户名。
+
+在项目目录里试用时，建议把输出放到 `runs/` 下。项目的 `.gitignore` 会排除常见截图格式和画廊文件，其他仓库有各自的忽略规则。清理时仅删除自己生成的输出目录和显式保存的对照图，保留输入截图。
 
 项目参考了 [WallpaperMachine 的工坊浏览与下载说明](https://github.com/MMFoundation/WallpaperMachine/blob/v1.24.0/docs/features/workshop-downloads.md)。壁纸和预览归各自权利人所有。

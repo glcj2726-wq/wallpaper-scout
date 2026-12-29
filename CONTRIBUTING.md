@@ -29,11 +29,12 @@ python3 -B -m unittest discover -s tests -v
 
 请附上操作系统、`python3 wallpaper-scout doctor` 的输出、可复现的最短命令、预期结果和实际结果。检索问题可以给出公开工坊 ID，并说明是没搜到、排序靠后，还是画面相同但版本不同。
 
-不要提交个人截图、搜索目录、浏览器数据或账号信息。若问题涉及本机设置，先删去路径、用户名和无关属性。测试尽量用合成图片和模拟响应，确需联网核对时请说明日期和检索条件。
+不要提交个人截图、搜索目录、浏览器数据或账号信息。分享终端输出前，隐去完整路径、用户名和无关属性。测试尽量用合成图片和模拟响应，确需联网核对时请说明日期和检索条件。
 
 ## 提交前检查
 
 - 覆盖正常结果和失败情况。修复问题时，补一个能复现原问题的测试。
 - 如果改了命令或默认值，同步核对 `--help`、首页、命令行指南和技能示例。
-- 确认没有把 `runs/`、缩略图、调试记录或本机路径放进改动。自定义输出路径可能不在忽略列表里。
+- 用 `git diff --cached --name-only` 和 `git diff --cached` 查看准备提交的文件和内容。默认忽略常见截图、画廊文件和缩略图。首页展示图 `docs/gallery-preview.png` 是例外，替换时请检查素材授权、画面内容和元数据。忽略规则不会保护已跟踪文件。
+- 用 `git var GIT_AUTHOR_IDENT` 和 `git var GIT_COMMITTER_IDENT` 在本机核对提交身份。需要隐藏邮箱时，可[为本仓库设置 GitHub 的隐私邮箱](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address)。不要把身份检查的输出贴到公开讨论中。
 - 区分离线测试和实际联网验证。后者受工坊内容、页面结构和网络状态影响。

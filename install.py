@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Install a private copy of the local skill and link its CLI. No network."""
+import json
 import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -58,13 +60,43 @@ def install(source, home, codex_home):
     return dest, link
 
 
+def check_cli(command):
+    """Check the actual installed entry, even when PATH selects a different program."""
+    try:
+        result = subprocess.run([str(command), "doctor", "--json"], check=True,
+                                capture_output=True, timeout=15)
+        status = json.loads(result.stdout)
+        version, python, ffmpeg = status["version"], status["python"], status["ffmpeg"]
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+        raise SystemExit("安装文件已就位，但 CLI 离线检查失败。请确认终端里的 python3 为 3.9+，"
+                         "再运行 ~/.local/bin/wallpaper-scout doctor。") from None
+
+    print(f"CLI 离线检查通过　Wallpaper Scout {version} · Python {python}")
+    if not ffmpeg:
+        print("未找到 FFmpeg。文字搜索和画廊可用，截图比对需要 FFmpeg。")
+    found = shutil.which(command.name)
+    if not found:
+        print("当前 PATH 找不到 wallpaper-scout。")
+    elif not command.samefile(found):
+        print("当前 PATH 会优先运行另一个同名程序。")
+    else:
+        return
+    print("可直接用 ~/.local/bin/wallpaper-scout，或在当前终端（zsh 或 bash）运行以下两行。")
+    print('export PATH="$HOME/.local/bin:$PATH"')
+    print("wallpaper-scout doctor")
+
+
 if __name__ == "__main__":
     if len(sys.argv) != 1 or sys.version_info < (3, 9) or os.name != "posix":
         raise SystemExit("请在 macOS 或 Linux 上使用 Python 3.9+ 运行 python3 install.py。")
     home = Path.home()
     root = Path(os.environ.get("CODEX_HOME") or home / ".codex").expanduser().absolute()
+    location = "$CODEX_HOME" if os.environ.get("CODEX_HOME") else "~/.codex"
     try:
         folder, command = install(Path(__file__).resolve().parent / "skills" / "wallpaper-scout", home, root)
     except (OSError, ValueError) as e:
-        raise SystemExit(f"Wallpaper Scout · {e}")
-    print(f"Skill　{folder}\nCLI　{command}")
+        message = str(e).replace(str(root), location).replace(str(home), "~")
+        raise SystemExit(f"Wallpaper Scout · {message}")
+    print(f"Skill　{location}/skills/{folder.name}\nCLI　~/.local/bin/{command.name}")
+    check_cli(command)
+    print("在 Codex 中输入 $wallpaper-scout 检查技能是否可选。")

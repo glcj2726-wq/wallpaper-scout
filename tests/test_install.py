@@ -43,6 +43,50 @@ class LocalInstall(unittest.TestCase):
             self.setup_local()
         self.assertEqual(self.command.read_text(), "other program")
         self.assertFalse(self.dest.exists())
+        report = self.run_installer(self.home, ok=False)
+        self.assertIn("~/.local/bin/wallpaper-scout", report)
+        self.assertNotIn(str(self.home), report)
+
+    def run_installer(self, *bins, ok=True):
+        env = dict(os.environ, HOME=str(self.home), CODEX_HOME=str(self.codex),
+                   PATH=os.pathsep.join(map(str, bins)))
+        result = subprocess.run([sys.executable, "-B", str(ROOT / "install.py")],
+                                env=env, cwd=self.home, capture_output=True, text=True)
+        self.assertEqual(result.returncode == 0, ok, result.stdout + result.stderr)
+        return result.stdout + result.stderr
+
+    def python_bin(self):
+        folder = self.home / "python bin"
+        folder.mkdir()
+        (folder / "python3").symlink_to(sys.executable)
+        return folder
+
+    def test_installer_checks_link_without_path_and_shows_fix(self):
+        runtime = self.python_bin()
+        report = self.run_installer(runtime)
+        self.assertIn("CLI 离线检查通过", report)
+        self.assertIn("未找到 FFmpeg", report)
+        self.assertIn('export PATH="$HOME/.local/bin:$PATH"', report)
+        self.assertNotIn(str(self.home), report)
+        again = self.run_installer(self.command.parent, runtime)
+        self.assertIn("CLI 离线检查通过", again)
+        self.assertNotIn("export PATH", again)
+
+    def test_installer_does_not_run_shadowing_command(self):
+        runtime = self.python_bin()
+        shadow = runtime / self.command.name
+        shadow.write_text("#!/bin/sh\necho ran > shadow-ran\nexit 1\n")
+        shadow.chmod(0o755)
+        report = self.run_installer(runtime, self.command.parent)
+        self.assertIn("另一个同名程序", report)
+        self.assertIn("export PATH", report)
+        self.assertFalse((self.home / "shadow-ran").exists())
+
+    def test_unusable_interpreter_reports_failed_check(self):
+        report = self.run_installer(self.home, ok=False)
+        self.assertIn("离线检查失败", report)
+        self.assertNotIn("离线检查通过", report)
+        self.assertTrue(self.command.is_symlink())
 
     def test_edited_skill(self):
         self.setup_local()

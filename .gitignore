@@ -1,12 +1,24 @@
-# Local search output and one-off screenshot comparisons
-/runs/
-/wallpaper-scout-*/
-/results.json
-/index.html
-/thumbs/
-/sheet.png
-/check.png
-/first.png
+# Search results can contain queries, review notes and local settings.
+# Cover custom --out paths and runs started below the repository root.
+runs/
+wallpaper-scout-*/
+results.json
+index.html
+thumbs/
+
+# Personal screenshots, preview files and --sheet exports, including on Linux.
+*.[Pp][Nn][Gg]
+*.[Jj][Pp][Gg]
+*.[Jj][Pp][Ee][Gg]
+*.[Ww][Ee][Bb][Pp]
+*.[Gg][Ii][Ff]
+*.[Hh][Ee][Ii][Cc]
+*.[Hh][Ee][Ii][Ff]
+*.[Aa][Vv][Ii][Ff]
+*.[Tt][Ii][Ff]
+*.[Tt][Ii][Ff][Ff]
+*.[Bb][Mm][Pp]
+!/docs/gallery-preview.png
 
 # Python and local tooling
 __pycache__/
